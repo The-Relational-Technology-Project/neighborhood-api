@@ -1,4 +1,4 @@
-# Neighborhood API – v0.2
+# Neighborhood API – v0.3
 
 A minimal, open, stewarded feed format for sharing **local events, assets, dreams, plans, and notices** across neighborhood websites, tools, and communities. 
 
@@ -97,7 +97,7 @@ Query filters: `start_after`, `start_before`, `q`, `category`, `place_id`, `near
 
 ---
 
-## 🧱 Schemas (v0.1 – Events)
+## 🧱 Schemas (v0.1 – Events, v0.3 – Dreams)
 
 ### Event (simplified example)
 ```json
@@ -130,6 +130,68 @@ Query filters: `start_after`, `start_before`, `q`, `category`, `place_id`, `near
   }
 }
 ```
+
+### Dream
+
+A dream is a wish for a place, said out loud so the next person who wants the same thing can find it. It can be as light as a sentence at an open mic, or as specific as "this happens if 100 neighbors say yes by January 31."
+
+Only `id` and `name` are required. The JSON Schema is in [`schema/dream.json`](schema/dream.json).
+
+```json
+{
+  "id": "drm_sendit_bread",
+  "name": "Sunset bread, delivered to your door",
+  "description": "One baker, one oven, one route. A fresh loaf every week, delivered by bike before dinner.",
+  "category": ["food", "neighbor-project"],
+  "status": "gathering",
+  "dreamer": { "name": "Josh" },
+  "seeking": {
+    "summary": "100 neighbors who would subscribe",
+    "goal": 100,
+    "unit": "future subscribers",
+    "by": "2027-01-31",
+    "backed": 64
+  },
+  "ways_in": ["Count me in", "Lend a hand", "Spread the word"],
+  "shared": { "date": "2026-11-30", "at": "SEND IT!" },
+  "location": { "name": "Outer Sunset, San Francisco", "neighborhood": "Outer Sunset, San Francisco" },
+  "url": "https://example.org/#/p/bread",
+  "source": {
+    "publisher": "send-it",
+    "collected_at": "2026-11-30T23:34:36Z",
+    "method": "api",
+    "license": "CC BY 4.0"
+  }
+}
+```
+
+| Field | What it holds |
+| --- | --- |
+| `id` | Stable and unique within the feed. It never changes, even if the name does. |
+| `name` | The dream in a few words. |
+| `description` | The dream in the dreamer's own words where possible. |
+| `category` | Free tags. |
+| `status` | `shared` (said out loud, nothing more yet), `gathering` (collecting neighbors), `in_motion` (it has the people it needs and is becoming a plan), `happening` (it is running), `resting` (set down for now). |
+| `dreamer` | Who holds it: `name` is a first name or a handle the person chose, a group, or "a neighbor". Optional `group_id` and `url`. |
+| `seeking` | What it is waiting on. `summary` in plain words, and for a threshold dream `goal`, `unit`, `by` (the day the count is taken) and `backed` (how many are in so far). |
+| `ways_in` | How a neighbor can get in on it. |
+| `shared` | When and where it was first said out loud: `date`, `at`, optional `event_id`. |
+| `location` | The area the dream is for. |
+| `url`, `images` | Where to read more, and pictures. |
+| `plan_id` | The plan this dream became. |
+| `source` | Same as on an event: `publisher`, `collected_at`, `method`, `license`. |
+
+`GET /dreams` returns the same envelope as the other lists: `{ "meta": { ... }, "dreams": [ ... ], "count": 5 }`.
+
+**Care with dreams.** A dream belongs to the person who shared it.
+
+- Publish it only if they said yes, and name them the way they chose.
+- `backed` is a count. Who backed a dream stays with the tool that collected it.
+- No contact details unless the dreamer chose to publish them. `url` is how neighbors reach in.
+- `location` is an area. Never a home address.
+- Readers should ignore fields they don't know, so a feed can carry more.
+
+Until plans have their own schema, a plan can use the dream shape with `status` set to `in_motion` or `happening`.
 
 ---
 
@@ -164,7 +226,7 @@ We're starting with a simple service for stewards:
 - **🛠 Feed hosting and preview** – Serve and preview `/events`, `/plans`, and more without running your own infra
 
 Next phases may include:
-- Full schemas for all resource types
+- Full schemas for the remaining resource types (assets, plans, notices, groups)
 - Widget library (calendar, map, digest)
 - Print/email digest generator
 - ActivityPub support for public feeds

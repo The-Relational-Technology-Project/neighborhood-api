@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/The-Relational-Technology-Project/neighborhood-api/blob/main/schema/dream.json",
+  "title": "Dream",
+  "description": "What we're wishing for. A community desire or a personal hope for a place, said out loud so the next person who wants the same thing can find it.",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "string", "description": "Stable and unique within the feed. It never changes, even if the name does." },
+    "name": { "type": "string", "description": "The dream in a few words." },
+    "description": { "type": "string", "description": "The dream in the dreamer's own words where possible." },
+    "category": { "type": "array", "items": { "type": "string" } },
+    "status": {
+      "enum": ["shared", "gathering", "in_motion", "happening", "resting"],
+      "description": "shared: said out loud, nothing more yet. gathering: actively collecting neighbors. in_motion: it has the people it needs and is becoming a plan. happening: it is running. resting: set down for now."
+    },
+    "dreamer": {
+      "type": "object",
+      "description": "Who holds the dream. A first name or a handle the person chose, a group, or \"a neighbor\". Never contact details unless the person chose to publish them.",
+      "properties": {
+        "name": { "type": "string" },
+        "group_id": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "seeking": {
+      "type": "object",
+      "description": "What the dream is waiting on. Plain words, a number, or both.",
+      "properties": {
+        "summary": { "type": "string", "description": "In plain words: \"a cafe or gallery for shelf one, and co-conspirators\"." },
+        "goal": { "type": "integer", "minimum": 1, "description": "How many it takes." },
+        "unit": { "type": "string", "description": "Of whom or what: \"future subscribers\", \"interested parents\"." },
+        "by": { "type": "string", "format": "date", "description": "The day the count is taken." },
+        "backed": { "type": "integer", "minimum": 0, "description": "How many are in so far. A count only, never names." }
+      }
+    },
+    "ways_in": { "type": "array", "items": { "type": "string" }, "description": "How a neighbor can get in on it: \"Count me in\", \"Lend a hand\", \"Lend gear or a space\"." },
+    "shared": {
+      "type": "object",
+      "description": "When and where the dream was first said out loud.",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "at": { "type": "string", "description": "The gathering or place: \"Sunset Neighborhood Build-a-thon\"." },
+        "event_id": { "type": "string" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "The area the dream is for. A neighborhood, a corner, a park. Never someone's home address.",
+      "properties": {
+        "name": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" }
+      }
+    },
+    "url": { "type": "string", "format": "uri", "description": "Where a neighbor can read more or get in on it." },
+    "images": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "plan_id": { "type": "string", "description": "The plan this dream became, once it is in motion." },
+    "source": {
+      "type": "object",
+      "properties": {
+        "publisher": { "type": "string" },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "method": { "type": "string" },
+        "license": { "type": "string" }
+      }
+    }
+  }
+}
