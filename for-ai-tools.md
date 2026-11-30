@@ -32,6 +32,7 @@ GET /.well-known/neighborhood
 - Validate data using hosted schemas:
 - `https://neighborhood-api.byfor.us/schema/event.json`
 - `https://neighborhood-api.byfor.us/schema/plan.json`
+- [`schema/dream.json`](schema/dream.json) in this repo, for dreams
 - (etc.)
 
 ---
